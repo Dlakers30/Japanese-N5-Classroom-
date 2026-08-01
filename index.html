@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>かな — Kana Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo:#20304f;
+    --indigo-deep:#141f36;
+    --washi:#f1ead9;
+    --washi-2:#e8dfc9;
+    --hanko:#b8452f;
+    --gold:#b3902f;
+    --ink:#1c1c1c;
+    --line: rgba(20,31,54,0.14);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 8%, rgba(179,144,47,0.10), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(184,69,47,0.08), transparent 45%),
+      var(--washi);
+    background-attachment:fixed;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px 14px 40px;
+  }
+  .header{
+    width:100%;
+    max-width:460px;
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--indigo);
+    opacity:0.65;
+    font-weight:700;
+  }
+  h1{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:900;
+    font-size:26px;
+    margin:4px 0 2px;
+    color:var(--indigo-deep);
+  }
+  .sub{
+    font-size:12.5px;
+    color:var(--indigo);
+    opacity:0.72;
+  }
+
+  .tabs-wrap{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .tab-nav{
+    flex:0 0 auto;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.8);
+    color:var(--indigo);
+    font-size:16px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  .tab-nav:active{ transform:scale(0.92); }
+  .tabs{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+    scroll-snap-type:x proximity;
+    padding:14px 2px 4px;
+    scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    mask-image:linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    scroll-snap-align:start;
+  }
+  .tab{
+    flex:0 0 auto;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.5);
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--indigo);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .tab.active{
+    background:var(--indigo);
+    color:var(--washi);
+    border-color:var(--indigo);
+  }
+
+  .deck-meta{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 4px 6px;
+    font-size:12px;
+    color:var(--indigo);
+    opacity:0.75;
+  }
+  .stamps{
+    display:flex;
+    gap:4px;
+  }
+  .stamp-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--line);
+  }
+  .stamp-dot.done{background:var(--hanko);}
+
+  .card-wrap{
+    width:100%;
+    max-width:460px;
+    aspect-ratio: 5 / 6.4;
+    max-height:420px;
+    perspective:1400px;
+    margin:10px 0 18px;
+  }
+  .card{
+    position:relative;
+    width:100%;
+    height:100%;
+    transition:transform .55s cubic-bezier(.2,.8,.25,1);
+    transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;
+    cursor:pointer;
+    -webkit-transform:rotateY(0deg) translateZ(0);
+    transform:rotateY(0deg) translateZ(0);
+  }
+  .card.flipped{
+    -webkit-transform: rotateY(180deg) translateZ(0);
+    transform: rotateY(180deg) translateZ(0);
+  }
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    -webkit-transform:translateZ(0);
+    transform:translateZ(0);
+    border-radius:18px;
+    border:1px solid var(--line);
+    box-shadow:0 18px 34px -18px rgba(20,31,54,0.45), 0 2px 8px rgba(20,31,54,0.08);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .face-front{
+    -webkit-transform: rotateY(0deg) translateZ(0);
+    transform: rotateY(0deg) translateZ(0);
+    background:
+      repeating-linear-gradient(135deg, rgba(20,31,54,0.025) 0 2px, transparent 2px 14px),
+      linear-gradient(180deg, #fbf7ec, #f1e9d6);
+  }
+  .face-back{
+    -webkit-transform: rotateY(180deg) translateZ(0);
+    transform: rotateY(180deg) translateZ(0);
+    background: linear-gradient(165deg, var(--indigo) 0%, var(--indigo-deep) 100%);
+    color:var(--washi);
+  }
+  /* Hard fallback: guarantees the hidden face never bleeds through,
+     even on browsers that mishandle backface-visibility */
+  .card:not(.flipped) .face-back{ visibility:hidden; }
+  .card.flipped .face-front{ visibility:hidden; }
+  .ticket-notch{
+    position:absolute;
+    top:50%;
+    width:22px;height:22px;
+    background:var(--washi);
+    border-radius:50%;
+    transform:translateY(-50%);
+  }
+  .card-wrap{position:relative;}
+
+  .cat-tag{
+    align-self:flex-start;
+    margin:16px 0 0 18px;
+    font-size:10.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:var(--hanko);
+    border:1px solid rgba(184,69,47,0.35);
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .face-back .cat-tag{
+    color:var(--gold);
+    border-color:rgba(179,144,47,0.5);
+    margin-top:16px;
+  }
+
+  .kanji{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:900;
+    font-size:clamp(48px, 22vw, 108px);
+    text-align:center;
+    padding:10px 20px;
+    line-height:1.1;
+    color:var(--indigo-deep);
+  }
+  .tap-hint{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--indigo);
+    opacity:0.5;
+    padding-bottom:16px;
+    font-weight:700;
+  }
+
+  .back-body{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:10px 24px;
+  }
+  .romaji{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-style:normal;
+    font-weight:700;
+    font-size:19px;
+    color:var(--gold);
+    margin-bottom:10px;
+    letter-spacing:0.02em;
+  }
+  .meaning{
+    font-size:21px;
+    font-weight:700;
+    line-height:1.35;
+  }
+  .note{
+    margin-top:12px;
+    font-size:12px;
+    opacity:0.7;
+    max-width:280px;
+    line-height:1.5;
+  }
+  .hanko-stamp{
+    position:absolute;
+    bottom:16px;
+    right:18px;
+    width:46px;height:46px;
+    border-radius:8px;
+    border:2px solid var(--hanko);
+    color:var(--hanko);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:900;
+    font-size:12px;
+    opacity:0.85;
+    transform:rotate(-8deg);
+  }
+
+  /* Fixed bottom bar keeps every control in thumb range, no scrolling needed */
+  .bottom-bar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(180deg, rgba(241,234,217,0) 0%, var(--washi) 32%);
+    backdrop-filter:blur(2px);
+    z-index:20;
+  }
+  .controls{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .ctrl-btn{
+    border:none;
+    background:var(--indigo);
+    color:var(--washi);
+    font-family:inherit;
+    font-weight:700;
+    font-size:13.5px;
+    padding:14px 18px;
+    border-radius:12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:transform .12s ease, opacity .12s ease;
+    box-shadow:0 10px 20px -10px rgba(20,31,54,0.5);
+  }
+  .ctrl-btn:active{ transform:scale(0.96); }
+  .ctrl-btn.ghost{
+    background:rgba(255,255,255,0.75);
+    color:var(--indigo);
+    border:1px solid var(--line);
+    padding:14px 16px;
+    box-shadow:none;
+  }
+  .ctrl-btn.arrow{
+    font-size:18px;
+    padding:14px 20px;
+    flex:0 0 auto;
+  }
+  .ctrl-btn.wide{ flex:1; justify-content:center; }
+  .icon{ font-size:15px; line-height:1; }
+
+  .bottom-row{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    gap:8px;
+  }
+  .bottom-row .ctrl-btn{ padding:10px 14px; font-size:12.5px; }
+
+  /* keep page content clear of the fixed bar */
+  .spacer{ height:120px; width:100%; }
+
+  footer{
+    margin-top:26px;
+    font-size:11px;
+    color:var(--indigo);
+    opacity:0.45;
+    text-align:center;
+    letter-spacing:0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="eyebrow">Japan Trip · Character Drills</div>
+    <h1>かな — Kana Practice</h1>
+    <div class="sub">Tap a card to flip · read the character, check the sound</div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-nav left" id="tabsLeft" aria-label="Scroll categories left">‹</button>
+    <div class="tabs" id="tabs"></div>
+    <button class="tab-nav right" id="tabsRight" aria-label="Scroll categories right">›</button>
+  </div>
+
+  <div class="deck-meta">
+    <span id="deckLabel">Card 1 of 1</span>
+    <div class="stamps" id="stamps"></div>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card">
+      <div class="face face-front">
+        <span class="cat-tag" id="catTagFront">—</span>
+        <div class="kanji" id="kanjiText">—</div>
+        <div class="tap-hint">Tap to reveal</div>
+      </div>
+      <div class="face face-back">
+        <span class="cat-tag" id="catTagBack">—</span>
+        <div class="back-body">
+          <div class="romaji" id="romajiText">—</div>
+          <div class="meaning" id="meaningText">—</div>
+          <div class="note" id="noteText"></div>
+        </div>
+        <div class="hanko-stamp">既習</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <footer id="footerCount">Pulled from your Japan guide, plus everyday conversation vocab</footer>
+
+  <div class="bottom-bar">
+    <div class="controls">
+      <button class="ctrl-btn ghost arrow" id="prevBtn" aria-label="Previous card">◀</button>
+      <button class="ctrl-btn wide" id="flipBtn"><span class="icon">⟲</span> Flip</button>
+      <button class="ctrl-btn ghost arrow" id="nextBtn" aria-label="Next card">▶</button>
+    </div>
+    <div class="bottom-row">
+      <button class="ctrl-btn ghost wide" id="shuffleBtn"><span class="icon">🔀</span> Shuffle</button>
+      <button class="ctrl-btn ghost wide" id="restartBtn"><span class="icon">↺</span> Restart deck</button>
+    </div>
+  </div>
+
+<script>
+const DATA = [
+  {cat:'Hiragana', jp:'あ', rom:'a', en:'Sound: "a"'},
+  {cat:'Hiragana', jp:'い', rom:'i', en:'Sound: "i"'},
+  {cat:'Hiragana', jp:'う', rom:'u', en:'Sound: "u"'},
+  {cat:'Hiragana', jp:'え', rom:'e', en:'Sound: "e"'},
+  {cat:'Hiragana', jp:'お', rom:'o', en:'Sound: "o"'},
+  {cat:'Hiragana', jp:'か', rom:'ka', en:'Sound: "ka"'},
+  {cat:'Hiragana', jp:'き', rom:'ki', en:'Sound: "ki"'},
+  {cat:'Hiragana', jp:'く', rom:'ku', en:'Sound: "ku"'},
+  {cat:'Hiragana', jp:'け', rom:'ke', en:'Sound: "ke"'},
+  {cat:'Hiragana', jp:'こ', rom:'ko', en:'Sound: "ko"'},
+  {cat:'Hiragana', jp:'さ', rom:'sa', en:'Sound: "sa"'},
+  {cat:'Hiragana', jp:'し', rom:'shi', en:'Sound: "shi"'},
+  {cat:'Hiragana', jp:'す', rom:'su', en:'Sound: "su"'},
+  {cat:'Hiragana', jp:'せ', rom:'se', en:'Sound: "se"'},
+  {cat:'Hiragana', jp:'そ', rom:'so', en:'Sound: "so"'},
+  {cat:'Hiragana', jp:'た', rom:'ta', en:'Sound: "ta"'},
+  {cat:'Hiragana', jp:'ち', rom:'chi', en:'Sound: "chi"'},
+  {cat:'Hiragana', jp:'つ', rom:'tsu', en:'Sound: "tsu"'},
+  {cat:'Hiragana', jp:'て', rom:'te', en:'Sound: "te"'},
+  {cat:'Hiragana', jp:'と', rom:'to', en:'Sound: "to"'},
+  {cat:'Hiragana', jp:'な', rom:'na', en:'Sound: "na"'},
+  {cat:'Hiragana', jp:'に', rom:'ni', en:'Sound: "ni"'},
+  {cat:'Hiragana', jp:'ぬ', rom:'nu', en:'Sound: "nu"'},
+  {cat:'Hiragana', jp:'ね', rom:'ne', en:'Sound: "ne"'},
+  {cat:'Hiragana', jp:'の', rom:'no', en:'Sound: "no"'},
+  {cat:'Hiragana', jp:'は', rom:'ha', en:'Sound: "ha"'},
+  {cat:'Hiragana', jp:'ひ', rom:'hi', en:'Sound: "hi"'},
+  {cat:'Hiragana', jp:'ふ', rom:'fu', en:'Sound: "fu"'},
+  {cat:'Hiragana', jp:'へ', rom:'he', en:'Sound: "he"'},
+  {cat:'Hiragana', jp:'ほ', rom:'ho', en:'Sound: "ho"'},
+  {cat:'Hiragana', jp:'ま', rom:'ma', en:'Sound: "ma"'},
+  {cat:'Hiragana', jp:'み', rom:'mi', en:'Sound: "mi"'},
+  {cat:'Hiragana', jp:'む', rom:'mu', en:'Sound: "mu"'},
+  {cat:'Hiragana', jp:'め', rom:'me', en:'Sound: "me"'},
+  {cat:'Hiragana', jp:'も', rom:'mo', en:'Sound: "mo"'},
+  {cat:'Hiragana', jp:'や', rom:'ya', en:'Sound: "ya"'},
+  {cat:'Hiragana', jp:'ゆ', rom:'yu', en:'Sound: "yu"'},
+  {cat:'Hiragana', jp:'よ', rom:'yo', en:'Sound: "yo"'},
+  {cat:'Hiragana', jp:'ら', rom:'ra', en:'Sound: "ra"'},
+  {cat:'Hiragana', jp:'り', rom:'ri', en:'Sound: "ri"'},
+  {cat:'Hiragana', jp:'る', rom:'ru', en:'Sound: "ru"'},
+  {cat:'Hiragana', jp:'れ', rom:'re', en:'Sound: "re"'},
+  {cat:'Hiragana', jp:'ろ', rom:'ro', en:'Sound: "ro"'},
+  {cat:'Hiragana', jp:'わ', rom:'wa', en:'Sound: "wa"'},
+  {cat:'Hiragana', jp:'ん', rom:'n', en:'Sound: "n"'},
+  {cat:'Hiragana Dakuten', jp:'が', rom:'ga', en:'Sound: "ga"'},
+  {cat:'Hiragana Dakuten', jp:'ぎ', rom:'gi', en:'Sound: "gi"'},
+  {cat:'Hiragana Dakuten', jp:'ぐ', rom:'gu', en:'Sound: "gu"'},
+  {cat:'Hiragana Dakuten', jp:'げ', rom:'ge', en:'Sound: "ge"'},
+  {cat:'Hiragana Dakuten', jp:'ご', rom:'go', en:'Sound: "go"'},
+  {cat:'Hiragana Dakuten', jp:'ざ', rom:'za', en:'Sound: "za"'},
+  {cat:'Hiragana Dakuten', jp:'じ', rom:'ji', en:'Sound: "ji"'},
+  {cat:'Hiragana Dakuten', jp:'ず', rom:'zu', en:'Sound: "zu"'},
+  {cat:'Hiragana Dakuten', jp:'ぜ', rom:'ze', en:'Sound: "ze"'},
+  {cat:'Hiragana Dakuten', jp:'ぞ', rom:'zo', en:'Sound: "zo"'},
+  {cat:'Hiragana Dakuten', jp:'だ', rom:'da', en:'Sound: "da"'},
+  {cat:'Hiragana Dakuten', jp:'ぢ', rom:'ji', en:'Sound: "ji"'},
+  {cat:'Hiragana Dakuten', jp:'づ', rom:'zu', en:'Sound: "zu"'},
+  {cat:'Hiragana Dakuten', jp:'で', rom:'de', en:'Sound: "de"'},
+  {cat:'Hiragana Dakuten', jp:'ど', rom:'do', en:'Sound: "do"'},
+  {cat:'Hiragana Dakuten', jp:'ば', rom:'ba', en:'Sound: "ba"'},
+  {cat:'Hiragana Dakuten', jp:'び', rom:'bi', en:'Sound: "bi"'},
+  {cat:'Hiragana Dakuten', jp:'ぶ', rom:'bu', en:'Sound: "bu"'},
+  {cat:'Hiragana Dakuten', jp:'べ', rom:'be', en:'Sound: "be"'},
+  {cat:'Hiragana Dakuten', jp:'ぼ', rom:'bo', en:'Sound: "bo"'},
+  {cat:'Hiragana Dakuten', jp:'ぱ', rom:'pa', en:'Sound: "pa"'},
+  {cat:'Hiragana Dakuten', jp:'ぴ', rom:'pi', en:'Sound: "pi"'},
+  {cat:'Hiragana Dakuten', jp:'ぷ', rom:'pu', en:'Sound: "pu"'},
+  {cat:'Hiragana Dakuten', jp:'ぺ', rom:'pe', en:'Sound: "pe"'},
+  {cat:'Hiragana Dakuten', jp:'ぽ', rom:'po', en:'Sound: "po"'},
+  {cat:'Hiragana Combos', jp:'きゃ', rom:'kya', en:'Sound: "kya"'},
+  {cat:'Hiragana Combos', jp:'きゅ', rom:'kyu', en:'Sound: "kyu"'},
+  {cat:'Hiragana Combos', jp:'きょ', rom:'kyo', en:'Sound: "kyo"'},
+  {cat:'Hiragana Combos', jp:'しゃ', rom:'sha', en:'Sound: "sha"'},
+  {cat:'Hiragana Combos', jp:'しゅ', rom:'shu', en:'Sound: "shu"'},
+  {cat:'Hiragana Combos', jp:'しょ', rom:'sho', en:'Sound: "sho"'},
+  {cat:'Hiragana Combos', jp:'ちゃ', rom:'cha', en:'Sound: "cha"'},
+  {cat:'Hiragana Combos', jp:'ちゅ', rom:'chu', en:'Sound: "chu"'},
+  {cat:'Hiragana Combos', jp:'ちょ', rom:'cho', en:'Sound: "cho"'},
+  {cat:'Hiragana Combos', jp:'にゃ', rom:'nya', en:'Sound: "nya"'},
+  {cat:'Hiragana Combos', jp:'にゅ', rom:'nyu', en:'Sound: "nyu"'},
+  {cat:'Hiragana Combos', jp:'にょ', rom:'nyo', en:'Sound: "nyo"'},
+  {cat:'Hiragana Combos', jp:'ひゃ', rom:'hya', en:'Sound: "hya"'},
+  {cat:'Hiragana Combos', jp:'ひゅ', rom:'hyu', en:'Sound: "hyu"'},
+  {cat:'Hiragana Combos', jp:'ひょ', rom:'hyo', en:'Sound: "hyo"'},
+  {cat:'Hiragana Combos', jp:'みゃ', rom:'mya', en:'Sound: "mya"'},
+  {cat:'Hiragana Combos', jp:'みゅ', rom:'myu', en:'Sound: "myu"'},
+  {cat:'Hiragana Combos', jp:'みょ', rom:'myo', en:'Sound: "myo"'},
+  {cat:'Hiragana Combos', jp:'りゃ', rom:'rya', en:'Sound: "rya"'},
+  {cat:'Hiragana Combos', jp:'りゅ', rom:'ryu', en:'Sound: "ryu"'},
+  {cat:'Hiragana Combos', jp:'りょ', rom:'ryo', en:'Sound: "ryo"'},
+  {cat:'Hiragana Combos', jp:'ぎゃ', rom:'gya', en:'Sound: "gya"'},
+  {cat:'Hiragana Combos', jp:'ぎゅ', rom:'gyu', en:'Sound: "gyu"'},
+  {cat:'Hiragana Combos', jp:'ぎょ', rom:'gyo', en:'Sound: "gyo"'},
+  {cat:'Hiragana Combos', jp:'じゃ', rom:'ja', en:'Sound: "ja"'},
+  {cat:'Hiragana Combos', jp:'じゅ', rom:'ju', en:'Sound: "ju"'},
+  {cat:'Hiragana Combos', jp:'じょ', rom:'jo', en:'Sound: "jo"'},
+  {cat:'Hiragana Combos', jp:'びゃ', rom:'bya', en:'Sound: "bya"'},
+  {cat:'Hiragana Combos', jp:'びゅ', rom:'byu', en:'Sound: "byu"'},
+  {cat:'Hiragana Combos', jp:'びょ', rom:'byo', en:'Sound: "byo"'},
+  {cat:'Hiragana Combos', jp:'ぴゃ', rom:'pya', en:'Sound: "pya"'},
+  {cat:'Hiragana Combos', jp:'ぴゅ', rom:'pyu', en:'Sound: "pyu"'},
+  {cat:'Hiragana Combos', jp:'ぴょ', rom:'pyo', en:'Sound: "pyo"'},
+  {cat:'Katakana', jp:'ア', rom:'a', en:'Sound: "a"'},
+  {cat:'Katakana', jp:'イ', rom:'i', en:'Sound: "i"'},
+  {cat:'Katakana', jp:'ウ', rom:'u', en:'Sound: "u"'},
+  {cat:'Katakana', jp:'エ', rom:'e', en:'Sound: "e"'},
+  {cat:'Katakana', jp:'オ', rom:'o', en:'Sound: "o"'},
+  {cat:'Katakana', jp:'カ', rom:'ka', en:'Sound: "ka"'},
+  {cat:'Katakana', jp:'キ', rom:'ki', en:'Sound: "ki"'},
+  {cat:'Katakana', jp:'ク', rom:'ku', en:'Sound: "ku"'},
+  {cat:'Katakana', jp:'ケ', rom:'ke', en:'Sound: "ke"'},
+  {cat:'Katakana', jp:'コ', rom:'ko', en:'Sound: "ko"'},
+  {cat:'Katakana', jp:'サ', rom:'sa', en:'Sound: "sa"'},
+  {cat:'Katakana', jp:'シ', rom:'shi', en:'Sound: "shi"'},
+  {cat:'Katakana', jp:'ス', rom:'su', en:'Sound: "su"'},
+  {cat:'Katakana', jp:'セ', rom:'se', en:'Sound: "se"'},
+  {cat:'Katakana', jp:'ソ', rom:'so', en:'Sound: "so"'},
+  {cat:'Katakana', jp:'タ', rom:'ta', en:'Sound: "ta"'},
+  {cat:'Katakana', jp:'チ', rom:'chi', en:'Sound: "chi"'},
+  {cat:'Katakana', jp:'ツ', rom:'tsu', en:'Sound: "tsu"'},
+  {cat:'Katakana', jp:'テ', rom:'te', en:'Sound: "te"'},
+  {cat:'Katakana', jp:'ト', rom:'to', en:'Sound: "to"'},
+  {cat:'Katakana', jp:'ナ', rom:'na', en:'Sound: "na"'},
+  {cat:'Katakana', jp:'ニ', rom:'ni', en:'Sound: "ni"'},
+  {cat:'Katakana', jp:'ヌ', rom:'nu', en:'Sound: "nu"'},
+  {cat:'Katakana', jp:'ネ', rom:'ne', en:'Sound: "ne"'},
+  {cat:'Katakana', jp:'ノ', rom:'no', en:'Sound: "no"'},
+  {cat:'Katakana', jp:'ハ', rom:'ha', en:'Sound: "ha"'},
+  {cat:'Katakana', jp:'ヒ', rom:'hi', en:'Sound: "hi"'},
+  {cat:'Katakana', jp:'フ', rom:'fu', en:'Sound: "fu"'},
+  {cat:'Katakana', jp:'ヘ', rom:'he', en:'Sound: "he"'},
+  {cat:'Katakana', jp:'ホ', rom:'ho', en:'Sound: "ho"'},
+  {cat:'Katakana', jp:'マ', rom:'ma', en:'Sound: "ma"'},
+  {cat:'Katakana', jp:'ミ', rom:'mi', en:'Sound: "mi"'},
+  {cat:'Katakana', jp:'ム', rom:'mu', en:'Sound: "mu"'},
+  {cat:'Katakana', jp:'メ', rom:'me', en:'Sound: "me"'},
+  {cat:'Katakana', jp:'モ', rom:'mo', en:'Sound: "mo"'},
+  {cat:'Katakana', jp:'ヤ', rom:'ya', en:'Sound: "ya"'},
+  {cat:'Katakana', jp:'ユ', rom:'yu', en:'Sound: "yu"'},
+  {cat:'Katakana', jp:'ヨ', rom:'yo', en:'Sound: "yo"'},
+  {cat:'Katakana', jp:'ラ', rom:'ra', en:'Sound: "ra"'},
+  {cat:'Katakana', jp:'リ', rom:'ri', en:'Sound: "ri"'},
+  {cat:'Katakana', jp:'ル', rom:'ru', en:'Sound: "ru"'},
+  {cat:'Katakana', jp:'レ', rom:'re', en:'Sound: "re"'},
+  {cat:'Katakana', jp:'ロ', rom:'ro', en:'Sound: "ro"'},
+  {cat:'Katakana', jp:'ワ', rom:'wa', en:'Sound: "wa"'},
+  {cat:'Katakana', jp:'ン', rom:'n', en:'Sound: "n"'},
+  {cat:'Katakana Dakuten', jp:'ガ', rom:'ga', en:'Sound: "ga"'},
+  {cat:'Katakana Dakuten', jp:'ギ', rom:'gi', en:'Sound: "gi"'},
+  {cat:'Katakana Dakuten', jp:'グ', rom:'gu', en:'Sound: "gu"'},
+  {cat:'Katakana Dakuten', jp:'ゲ', rom:'ge', en:'Sound: "ge"'},
+  {cat:'Katakana Dakuten', jp:'ゴ', rom:'go', en:'Sound: "go"'},
+  {cat:'Katakana Dakuten', jp:'ザ', rom:'za', en:'Sound: "za"'},
+  {cat:'Katakana Dakuten', jp:'ジ', rom:'ji', en:'Sound: "ji"'},
+  {cat:'Katakana Dakuten', jp:'ズ', rom:'zu', en:'Sound: "zu"'},
+  {cat:'Katakana Dakuten', jp:'ゼ', rom:'ze', en:'Sound: "ze"'},
+  {cat:'Katakana Dakuten', jp:'ゾ', rom:'zo', en:'Sound: "zo"'},
+  {cat:'Katakana Dakuten', jp:'ダ', rom:'da', en:'Sound: "da"'},
+  {cat:'Katakana Dakuten', jp:'ヂ', rom:'ji', en:'Sound: "ji"'},
+  {cat:'Katakana Dakuten', jp:'ヅ', rom:'zu', en:'Sound: "zu"'},
+  {cat:'Katakana Dakuten', jp:'デ', rom:'de', en:'Sound: "de"'},
+  {cat:'Katakana Dakuten', jp:'ド', rom:'do', en:'Sound: "do"'},
+  {cat:'Katakana Dakuten', jp:'バ', rom:'ba', en:'Sound: "ba"'},
+  {cat:'Katakana Dakuten', jp:'ビ', rom:'bi', en:'Sound: "bi"'},
+  {cat:'Katakana Dakuten', jp:'ブ', rom:'bu', en:'Sound: "bu"'},
+  {cat:'Katakana Dakuten', jp:'ベ', rom:'be', en:'Sound: "be"'},
+  {cat:'Katakana Dakuten', jp:'ボ', rom:'bo', en:'Sound: "bo"'},
+  {cat:'Katakana Dakuten', jp:'パ', rom:'pa', en:'Sound: "pa"'},
+  {cat:'Katakana Dakuten', jp:'ピ', rom:'pi', en:'Sound: "pi"'},
+  {cat:'Katakana Dakuten', jp:'プ', rom:'pu', en:'Sound: "pu"'},
+  {cat:'Katakana Dakuten', jp:'ペ', rom:'pe', en:'Sound: "pe"'},
+  {cat:'Katakana Dakuten', jp:'ポ', rom:'po', en:'Sound: "po"'},
+  {cat:'Katakana Combos', jp:'キャ', rom:'kya', en:'Sound: "kya"'},
+  {cat:'Katakana Combos', jp:'キュ', rom:'kyu', en:'Sound: "kyu"'},
+  {cat:'Katakana Combos', jp:'キョ', rom:'kyo', en:'Sound: "kyo"'},
+  {cat:'Katakana Combos', jp:'シャ', rom:'sha', en:'Sound: "sha"'},
+  {cat:'Katakana Combos', jp:'シュ', rom:'shu', en:'Sound: "shu"'},
+  {cat:'Katakana Combos', jp:'ショ', rom:'sho', en:'Sound: "sho"'},
+  {cat:'Katakana Combos', jp:'チャ', rom:'cha', en:'Sound: "cha"'},
+  {cat:'Katakana Combos', jp:'チュ', rom:'chu', en:'Sound: "chu"'},
+  {cat:'Katakana Combos', jp:'チョ', rom:'cho', en:'Sound: "cho"'},
+  {cat:'Katakana Combos', jp:'ニャ', rom:'nya', en:'Sound: "nya"'},
+  {cat:'Katakana Combos', jp:'ニュ', rom:'nyu', en:'Sound: "nyu"'},
+  {cat:'Katakana Combos', jp:'ニョ', rom:'nyo', en:'Sound: "nyo"'},
+  {cat:'Katakana Combos', jp:'ヒャ', rom:'hya', en:'Sound: "hya"'},
+  {cat:'Katakana Combos', jp:'ヒュ', rom:'hyu', en:'Sound: "hyu"'},
+  {cat:'Katakana Combos', jp:'ヒョ', rom:'hyo', en:'Sound: "hyo"'},
+  {cat:'Katakana Combos', jp:'ミャ', rom:'mya', en:'Sound: "mya"'},
+  {cat:'Katakana Combos', jp:'ミュ', rom:'myu', en:'Sound: "myu"'},
+  {cat:'Katakana Combos', jp:'ミョ', rom:'myo', en:'Sound: "myo"'},
+  {cat:'Katakana Combos', jp:'リャ', rom:'rya', en:'Sound: "rya"'},
+  {cat:'Katakana Combos', jp:'リュ', rom:'ryu', en:'Sound: "ryu"'},
+  {cat:'Katakana Combos', jp:'リョ', rom:'ryo', en:'Sound: "ryo"'},
+  {cat:'Katakana Combos', jp:'ギャ', rom:'gya', en:'Sound: "gya"'},
+  {cat:'Katakana Combos', jp:'ギュ', rom:'gyu', en:'Sound: "gyu"'},
+  {cat:'Katakana Combos', jp:'ギョ', rom:'gyo', en:'Sound: "gyo"'},
+  {cat:'Katakana Combos', jp:'ジャ', rom:'ja', en:'Sound: "ja"'},
+  {cat:'Katakana Combos', jp:'ジュ', rom:'ju', en:'Sound: "ju"'},
+  {cat:'Katakana Combos', jp:'ジョ', rom:'jo', en:'Sound: "jo"'},
+  {cat:'Katakana Combos', jp:'ビャ', rom:'bya', en:'Sound: "bya"'},
+  {cat:'Katakana Combos', jp:'ビュ', rom:'byu', en:'Sound: "byu"'},
+  {cat:'Katakana Combos', jp:'ビョ', rom:'byo', en:'Sound: "byo"'},
+  {cat:'Katakana Combos', jp:'ピャ', rom:'pya', en:'Sound: "pya"'},
+  {cat:'Katakana Combos', jp:'ピュ', rom:'pyu', en:'Sound: "pyu"'},
+  {cat:'Katakana Combos', jp:'ピョ', rom:'pyo', en:'Sound: "pyo"'},
+  {cat:'Katakana Loanwords', jp:'テレビ', rom:'terebi', en:'TV'},
+  {cat:'Katakana Loanwords', jp:'コーヒー', rom:'kohii', en:'Coffee'},
+  {cat:'Katakana Loanwords', jp:'ホテル', rom:'hoteru', en:'Hotel'},
+  {cat:'Katakana Loanwords', jp:'レストラン', rom:'resutoran', en:'Restaurant'},
+  {cat:'Katakana Loanwords', jp:'スポーツ', rom:'supootsu', en:'Sports'},
+  {cat:'Katakana Loanwords', jp:'ゲーム', rom:'geemu', en:'Game'},
+  {cat:'Katakana Loanwords', jp:'メニュー', rom:'menyu', en:'Menu'},
+  {cat:'Katakana Loanwords', jp:'コンビニ', rom:'konbini', en:'Convenience store'},
+  {cat:'Katakana Loanwords', jp:'アイス', rom:'aisu', en:'Ice cream'},
+  {cat:'Katakana Loanwords', jp:'バス', rom:'basu', en:'Bus'},
+  {cat:'Katakana Loanwords', jp:'タクシー', rom:'takushii', en:'Taxi'},
+  {cat:'Katakana Loanwords', jp:'スマホ', rom:'sumaho', en:'Smartphone'},
+  {cat:'Katakana Loanwords', jp:'パン', rom:'pan', en:'Bread'},
+  {cat:'Katakana Loanwords', jp:'ケーキ', rom:'keeki', en:'Cake'},
+  {cat:'Katakana Loanwords', jp:'サラダ', rom:'sarada', en:'Salad'},
+  {cat:'Katakana Loanwords', jp:'ジュース', rom:'juusu', en:'Juice'},
+  {cat:'Katakana Loanwords', jp:'ビール', rom:'biiru', en:'Beer'},
+  {cat:'Katakana Loanwords', jp:'ワイン', rom:'wain', en:'Wine'},
+  {cat:'Katakana Loanwords', jp:'チーズ', rom:'chiizu', en:'Cheese'},
+  {cat:'Katakana Loanwords', jp:'カメラ', rom:'kamera', en:'Camera'},
+  {cat:'Katakana Loanwords', jp:'ラジオ', rom:'rajio', en:'Radio'},
+  {cat:'Katakana Loanwords', jp:'コンピューター', rom:'konpyuutaa', en:'Computer'},
+  {cat:'Katakana Loanwords', jp:'インターネット', rom:'intaanetto', en:'Internet'},
+  {cat:'Katakana Loanwords', jp:'エレベーター', rom:'erebeetaa', en:'Elevator'},
+  {cat:'Katakana Loanwords', jp:'エスカレーター', rom:'esukareetaa', en:'Escalator'},
+  {cat:'Katakana Loanwords', jp:'トイレ', rom:'toire', en:'Toilet'},
+  {cat:'Katakana Loanwords', jp:'シャワー', rom:'shawaa', en:'Shower'},
+  {cat:'Katakana Loanwords', jp:'タオル', rom:'taoru', en:'Towel'},
+  {cat:'Katakana Loanwords', jp:'ノート', rom:'nooto', en:'Notebook'},
+  {cat:'Katakana Loanwords', jp:'ペン', rom:'pen', en:'Pen'},
+  {cat:'Katakana Loanwords', jp:'ドア', rom:'doa', en:'Door'},
+  {cat:'Katakana Loanwords', jp:'テーブル', rom:'teeburu', en:'Table'},
+  {cat:'Katakana Loanwords', jp:'ソファ', rom:'sofa', en:'Sofa'},
+  {cat:'Katakana Loanwords', jp:'サンドイッチ', rom:'sandoicchi', en:'Sandwich'},
+  {cat:'Katakana Loanwords', jp:'ハンバーガー', rom:'hanbaagaa', en:'Hamburger'},
+  {cat:'Katakana Loanwords', jp:'ピザ', rom:'piza', en:'Pizza'},
+  {cat:'Katakana Loanwords', jp:'ワイファイ', rom:'waifai', en:'Wifi'},
+  {cat:'Katakana Loanwords', jp:'クレジットカード', rom:'kurejitto kaado', en:'Credit card'},
+  {cat:'Katakana Loanwords', jp:'チケット', rom:'chiketto', en:'Ticket'},
+  {cat:'Katakana Loanwords', jp:'ホーム', rom:'hoomu', en:'Train platform'},
+];
+
+const CATS = ['All', ...Array.from(new Set(DATA.map(d=>d.cat)))];
+let currentCat = 'All';
+let deck = [...DATA];
+let idx = 0;
+let flipped = false;
+
+const tabsEl = document.getElementById('tabs');
+document.getElementById('tabsLeft').addEventListener('click', () => {
+  tabsEl.scrollBy({ left: -160, behavior: 'smooth' });
+});
+document.getElementById('tabsRight').addEventListener('click', () => {
+  tabsEl.scrollBy({ left: 160, behavior: 'smooth' });
+});
+const cardEl = document.getElementById('card');
+const kanjiEl = document.getElementById('kanjiText');
+const romajiEl = document.getElementById('romajiText');
+const meaningEl = document.getElementById('meaningText');
+const noteEl = document.getElementById('noteText');
+const catTagFront = document.getElementById('catTagFront');
+const catTagBack = document.getElementById('catTagBack');
+const deckLabel = document.getElementById('deckLabel');
+const stampsEl = document.getElementById('stamps');
+
+function buildTabs(){
+  tabsEl.innerHTML = '';
+  CATS.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (c===currentCat ? ' active' : '');
+    b.textContent = c;
+    b.onclick = () => { currentCat = c; applyFilter(); };
+    tabsEl.appendChild(b);
+  });
+}
+
+function applyFilter(){
+  deck = currentCat === 'All' ? [...DATA] : DATA.filter(d=>d.cat===currentCat);
+  idx = 0;
+  flipped = false;
+  cardEl.classList.remove('flipped');
+  buildTabs();
+  buildStamps();
+  render();
+}
+
+function buildStamps(){
+  stampsEl.innerHTML = '';
+  deck.forEach((_,i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'stamp-dot' + (i < idx ? ' done' : '');
+    stampsEl.appendChild(dot);
+  });
+}
+
+function render(){
+  const item = deck[idx];
+  kanjiEl.textContent = item.jp;
+  romajiEl.textContent = item.rom;
+  meaningEl.textContent = item.en;
+  noteEl.textContent = item.note || '';
+  catTagFront.textContent = item.cat;
+  catTagBack.textContent = item.cat;
+  deckLabel.textContent = `Card ${idx+1} of ${deck.length}`;
+  buildStamps();
+}
+
+function flip(){
+  flipped = !flipped;
+  cardEl.classList.toggle('flipped', flipped);
+}
+
+function next(){
+  flipped = false;
+  cardEl.classList.remove('flipped');
+  idx = (idx+1) % deck.length;
+  render();
+}
+function prev(){
+  flipped = false;
+  cardEl.classList.remove('flipped');
+  idx = (idx-1+deck.length) % deck.length;
+  render();
+}
+function shuffle(){
+  for(let i=deck.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]] = [deck[j],deck[i]];
+  }
+  idx = 0;
+  flipped = false;
+  cardEl.classList.remove('flipped');
+  render();
+}
+function restart(){
+  idx = 0;
+  flipped = false;
+  cardEl.classList.remove('flipped');
+  render();
+}
+
+cardEl.addEventListener('click', flip);
+document.getElementById('flipBtn').addEventListener('click', (e)=>{ e.stopPropagation(); flip(); });
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('prevBtn').addEventListener('click', prev);
+document.getElementById('shuffleBtn').addEventListener('click', shuffle);
+document.getElementById('restartBtn').addEventListener('click', restart);
+
+document.getElementById('footerCount').textContent =
+  `${DATA.length} characters · base kana, dakuten, combos, and loanwords`;
+
+buildTabs();
+applyFilter();
+</script>
+</body>
+</html>
